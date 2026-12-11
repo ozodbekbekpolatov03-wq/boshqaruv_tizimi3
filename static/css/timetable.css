@@ -1,0 +1,71 @@
+.tt-wrap { overflow-x: auto; margin-top: 12px; }
+.tt-page { min-width: 960px; background: #fff; color: #000; padding: 6px 10px 12px; }
+.tt-title-main { margin: 0; text-align: center; font-size: 44px; font-weight: 500; letter-spacing: 1px; color: #000; }
+.tt-inst { font-size: 11px; margin: 0 0 4px; color: #000; }
+.tt { border-collapse: collapse; width: 100%; table-layout: fixed; background: #fff; color: #000; }
+.tt th, .tt td { border: 1px solid #555; padding: 0; }
+.tt thead th { text-align: center; padding: 8px 4px 4px; font-size: 24px; font-weight: 400; background: #fff; color: #000; }
+.tt thead th small { display: block; font-size: 10px; font-weight: 400; margin-top: 2px; }
+.tt .day { width: 80px; text-align: center; font-size: 40px; font-weight: 400; background: #fff; color: #000; }
+.tt td { height: 80px; vertical-align: top; }
+.tt-slot { height: 80px; display: flex; flex-direction: column; }
+.tt-cell { position: relative; flex: 1; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; color: #000; }
+.tt-cell + .tt-cell { border-top: 1px solid #555; }
+.tt-bands { position: absolute; inset: 0; display: flex; }
+.tt-bands i { flex: 1; display: block; }
+.tt-multi .tt-bands { inset: auto; left: -15%; top: -50%; width: 130%; height: 200%; transform: rotate(-35deg); }
+.tt-text { position: relative; padding: 0 6px 12px; font-size: 10px; line-height: 1.2; text-transform: uppercase; }
+.tt-room { position: absolute; top: 2px; right: 6px; font-size: 9px; z-index: 1; }
+.tt-groups { position: absolute; left: 4px; right: 4px; bottom: 2px; text-align: left; font-size: 8px; line-height: 1.1; overflow-wrap: anywhere; z-index: 1; text-transform: uppercase; }
+/* guruh ranglari (timetable.py dagi _group_cls bilan bir xil sonda) */
+.tt-g0 { background: #7f9a7a; }
+.tt-g1 { background: #b3b0ff; }
+.tt-g2 { background: #7fb0e6; }
+.tt-g3 { background: #c77dff; }
+.tt-g4 { background: #ffd6f5; }
+.tt-g5 { background: #f2b880; }
+.tt-g6 { background: #8fd0c4; }
+.tt-g7 { background: #d9cf7a; }
+
+
+/* pastki chiziq kesilmasin */
+.tt-wrap, .tt-page { overflow: visible; height: auto; }
+.tt-page { padding-bottom: 2px; }
+.tt { border-collapse: collapse; border-bottom: 1px solid #666; }
+.tt tbody tr:last-child th,
+.tt tbody tr:last-child td { border-bottom: 1px solid #666; }
+
+/* kun nomi va sana */
+.tt th.day { text-align: center; }
+.tt th.day .tt-dayname { display: block; }
+.tt th.day small.tt-date {
+  display: block !important;
+  font-size: .8rem;
+  font-weight: 400;
+  color: #666;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.tt-today th.day { background: #eef5ee; }
+
+/* o'tgan / keyingi hafta */
+.tt-weeknav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+  font-size: .95rem;
+}
+.tt-weeknav span { font-weight: 600; }
+.tt-weeknav a { text-decoration: none; }
+
+/* "Darslarni tahrirlash" va "Jadvalga dars qo'shish" yonma-yon */
+.tt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 28px;
+  margin-top: 12px;
+}
+.tt-actions > details { margin-top: 0; }
+.tt-actions > details[open] { flex: 1 1 100%; }

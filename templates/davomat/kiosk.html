@@ -1,0 +1,40 @@
+{% load static %}
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Davomat kioski</title>
+<link rel="stylesheet" href="{% static 'css/kiosk.css' %}">
+</head>
+<body>
+  <h1>Davomat</h1>
+  <div id="clock"></div>
+  {% csrf_token %}
+
+  <div class="wrap">
+    <video id="video" autoplay muted playsinline></video>
+    <div id="msg"><div class="sub">Modellar yuklanmoqda...</div></div>
+
+    <details>
+      <summary>Yuz tanilmasa — PIN bilan kirish</summary>
+      <div class="pinrow">
+        <input id="pin" type="password" inputmode="numeric" maxlength="10" placeholder="PIN" autocomplete="off">
+        <button id="pinBtn" type="button">OK</button>
+      </div>
+    </details>
+  </div>
+
+  <footer>
+    Ustoz: yuzingizni ko'rsatsangiz profilingiz ochiladi ·
+    <a href="{% url 'login' %}?next={% url 'profile' %}">parol bilan kirish</a>
+  </footer>
+
+<div id="cfg" hidden
+     data-profile-url="{% url 'profile' %}"
+     data-checkin-url="{% url 'checkin' %}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js"></script>
+<script src="{% static 'js/kiosk.js' %}"></script>
+</body>
+</html>
