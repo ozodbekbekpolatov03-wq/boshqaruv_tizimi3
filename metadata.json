@@ -1,0 +1,7 @@
+{
+  "name": "Davomat Boshqaruv Tizimi",
+  "description": "Face-recognition and PIN attendance management system with teacher profiles, groups, weekly timetables, and PDF reports.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

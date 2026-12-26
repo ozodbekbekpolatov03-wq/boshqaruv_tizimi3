@@ -1,0 +1,14 @@
+    </main>
+
+    <footer class="site-footer">
+      <span>Davomat boshqaruv tizimi</span>
+      <% if (site_authors && site_authors.length) { %>
+        <span>Mualliflar: <% site_authors.forEach(function(a, i) { %><%= a.full_name %><% if (a.role) { %> (<%= a.role %>)<% } %><% if (i < site_authors.length - 1) { %>, <% } %><% }); %></span>
+      <% } %>
+    </footer>
+  </div>
+</div>
+
+<script src="/static/js/app.js?v=4"></script>
+</body>
+</html>

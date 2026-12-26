@@ -1,0 +1,453 @@
+<%- include('../partials/header', { title: teacher.full_name + ' — profil' }) %>
+
+<!-- Teacher Header Card -->
+<section class="panel">
+  <div class="row row-between">
+    <div class="row" style="gap:16px;">
+      <% if (teacher.photo_url) { %>
+        <img class="photo" src="<%= teacher.photo_url %>" alt="<%= teacher.full_name %>">
+      <% } else { %>
+        <div class="photo-placeholder" aria-hidden="true"><%= (teacher.full_name || 'U').slice(0, 1).toUpperCase() %></div>
+      <% } %>
+      <div>
+        <h1 style="font-size:1.45rem;"><%= teacher.full_name %></h1>
+        <div class="meta-line mt-1">
+          <% if (teacher.phone) { %><span class="mono"><%= teacher.phone %></span><span class="sep">·</span><% } %>
+          <% if (teacher.has_face) { %>
+            <span class="txt-ok">Yuz kiritilgan</span>
+            <span class="sep">·</span>
+            <a href="/enroll/teacher/<%= teacher.id %>/">Yangilash</a>
+          <% } else { %>
+            <span class="muted">Yuz kiritilmagan</span>
+            <span class="sep">·</span>
+            <a href="/enroll/teacher/<%= teacher.id %>/">Yuzni kiritish</a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn btn-sm" data-modal-open="modal-edit-profile">Profilni tahrirlash</button>
+      <button type="button" class="btn btn-sm" data-modal-open="modal-change-password">Parolni o'zgartirish</button>
+    </div>
+  </div>
+</section>
+
+<!-- Weekly Timetable & Schedule CRUD -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2 class="panel-title">Haftalik dars jadvali</h2>
+      <p class="panel-desc">Faol semestr bo'yicha darslarni qo'shish, tahrirlash va o'chirish</p>
+    </div>
+    <div class="row">
+      <% if (groups.length && semesters.length) { %>
+        <button type="button" class="btn btn-primary btn-sm" data-modal-open="modal-add-schedule">+ Dars qo'shish</button>
+      <% } else if (!semesters.length) { %>
+        <a href="/semesters/" class="btn btn-sm">Semestr yaratish</a>
+      <% } %>
+    </div>
+  </div>
+
+  <%- include('./_timetable') %>
+
+  <% if (schedule && schedule.length) { %>
+  <div class="mt-3">
+    <h3 style="font-size:0.95rem;margin-bottom:10px;">Jadval qatorlari (<%= schedule.length %>)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Semestr</th>
+            <th>Kun</th>
+            <th>Vaqt</th>
+            <th>Guruh</th>
+            <th>Fan</th>
+            <th>Xona</th>
+            <th>Turi</th>
+            <th class="right">Amallar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% schedule.forEach(function(s) { %>
+          <tr>
+            <td class="muted"><%= s.semester ? s.semester.name : '-' %></td>
+            <td><%= s.weekday_display %></td>
+            <td class="mono"><%= s.start_time %>–<%= s.end_time %></td>
+            <td style="font-weight:600;"><%= s.group ? s.group.name : '-' %></td>
+            <td><%= s.subject || '—' %></td>
+            <td class="mono muted"><%= s.room || '—' %></td>
+            <td class="muted"><%= s.tur_display %></td>
+            <td class="right">
+              <div class="row" style="justify-content:flex-end;">
+                <button type="button" class="btn btn-sm"
+                        data-edit-sched-id="<%= s.id %>"
+                        data-edit-sched-sem="<%= s.semester_id %>"
+                        data-edit-sched-group="<%= s.group_id %>"
+                        data-edit-sched-weekday="<%= s.weekday %>"
+                        data-edit-sched-start="<%= s.start_time %>"
+                        data-edit-sched-end="<%= s.end_time %>"
+                        data-edit-sched-subject="<%= s.subject || '' %>"
+                        data-edit-sched-room="<%= s.room || '' %>"
+                        data-edit-sched-tur="<%= s.tur %>">Tahrirlash</button>
+                <form method="post" action="/schedule/<%= s.id %>/delete/"
+                      data-confirm="Bu dars har haftadan o'chadi. O'chirasizmi?">
+                  <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+                  <button class="btn btn-sm btn-danger" type="submit">O'chirish</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <% } %>
+</section>
+
+<!-- Lesson Topic Form -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2 class="panel-title">Dars mavzusi</h2>
+      <p class="panel-desc">Mavzu jadvaldagi shu vaqtdagi darsga (parasiga) biriktiriladi</p>
+    </div>
+  </div>
+  <% if (groups.length) { %>
+  <form method="post" action="/lessons/save/" class="row">
+    <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+    <select name="group_id" aria-label="Guruh">
+      <% groups.forEach(function(g) { %><option value="<%= g.id %>"><%= g.name %></option><% }); %>
+    </select>
+    <input type="date" name="date" value="<%= today %>" aria-label="Sana">
+    <input name="topic" placeholder="Bugungi dars mavzusi" maxlength="255" required style="flex:1;min-width:220px;">
+    <button class="btn btn-primary" type="submit">Mavzuni saqlash</button>
+  </form>
+  <% } else { %>
+  <p class="muted">Mavzu yozish uchun avval <a href="/groups/">guruh yarating</a>.</p>
+  <% } %>
+</section>
+
+<!-- Filter & Reports -->
+<section class="panel">
+  <div class="toolbar mb-0">
+    <form method="get" class="filter-form">
+      <select id="group" name="group" aria-label="Guruh">
+        <option value="">Barcha guruhlar</option>
+        <% groups.forEach(function(g) { %><option value="<%= g.id %>" <%= g.id === group_id ? 'selected' : '' %>><%= g.name %></option><% }); %>
+      </select>
+      <input type="date" id="date" name="date" value="<%= one_day || '' %>" aria-label="Sana">
+      <button class="btn btn-primary" type="submit">Ko'rish</button>
+    </form>
+    <div class="row">
+      <% if (one_day) { %><a class="btn btn-sm" href="/daily-pdf/?date=<%= one_day %>&amp;group=<%= group_id || '' %>">Kunlik PDF</a><% } %>
+      <a class="btn btn-sm" href="/weekly-pdf/?group=<%= group_id || '' %>">Shu hafta PDF</a>
+      <a class="btn btn-sm" href="/weekly-pdf/?group=<%= group_id || '' %>&amp;week=prev">O'tgan hafta PDF</a>
+    </div>
+  </div>
+</section>
+
+<% if (one_day) { %>
+  <% blocks.forEach(function(b) { %>
+  <section class="panel">
+    <div class="panel-head">
+      <h2 class="panel-title"><%= formatDateUz(b.date) %> kungi darslar</h2>
+    </div>
+    <% if (b.lessons && b.lessons.length) { %>
+      <% b.lessons.forEach(function(l) { %>
+      <div class="lesson-row">
+        <div>
+          <strong><%= l.group ? l.group.name : '-' %></strong>
+          <% if (l.start_time) { %><span class="sep">·</span><span class="mono muted"><%= l.start_time %>–<%= l.end_time %></span><% } %>
+          <span class="sep">·</span>
+          <span><%= l.topic || 'Mavzu yozilmagan' %></span>
+          <% if (l.finalized_at) { %>
+            <span class="sep">·</span>
+            <span class="txt-ok">Yakunlangan</span>
+            <span class="meta-line">(kelgan <%= (l.summary && l.summary.came) || 0 %>, sababli <%= (l.summary && l.summary.excused) || 0 %>, kelmagan <%= (l.summary && l.summary.absent) || 0 %>)</span>
+          <% } %>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-sm"
+                  data-edit-lesson-id="<%= l.id %>"
+                  data-edit-lesson-topic="<%= l.topic %>">Mavzuni o'zgartirish</button>
+          <% if (!l.finalized_at) { %>
+          <form method="post" action="/lessons/<%= l.id %>/delete/" data-confirm="Bu darsni o'chirasizmi?">
+            <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+            <button class="btn btn-sm btn-danger" type="submit">O'chirish</button>
+          </form>
+          <% } %>
+        </div>
+      </div>
+      <% }); %>
+    <% } else { %>
+      <div class="empty-state">
+        <p><%= formatDateUz(b.date) %> kuni dars yozilmagan.</p>
+      </div>
+    <% } %>
+  </section>
+  <% }); %>
+<% } else { %>
+  <div class="panel empty-state"><p>Kunlik darslarni ko'rish uchun yuqoridan sanani tanlang.</p></div>
+<% } %>
+
+<!-- Modal: Edit Profile -->
+<div class="modal-overlay" id="modal-edit-profile" aria-hidden="true">
+  <div class="modal-dialog" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Profilni tahrirlash</h3>
+      <button type="button" class="modal-close" data-modal-close>×</button>
+    </div>
+    <form method="post" action="/profile/edit/" enctype="multipart/form-data">
+      <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+      <div class="modal-body stack">
+        <div class="field">
+          <label for="ep-name">F.I.SH.</label>
+          <input id="ep-name" name="full_name" value="<%= teacher.full_name %>" required>
+        </div>
+        <div class="field">
+          <label for="ep-phone">Telefon</label>
+          <input id="ep-phone" name="phone" value="<%= teacher.phone || '' %>" placeholder="+998 ...">
+        </div>
+        <div class="field">
+          <label for="ep-photo">Rasm (ixtiyoriy, maks. 5 MB)</label>
+          <input id="ep-photo" type="file" name="photo" accept="image/*">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-modal-close>Bekor qilish</button>
+        <button type="submit" class="btn btn-primary">Saqlash</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Change Password -->
+<div class="modal-overlay" id="modal-change-password" aria-hidden="true">
+  <div class="modal-dialog" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Parolni o'zgartirish</h3>
+      <button type="button" class="modal-close" data-modal-close>×</button>
+    </div>
+    <form method="post" action="/profile/password/">
+      <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+      <div class="modal-body stack">
+        <div class="field">
+          <label for="cp-old">Joriy parol</label>
+          <div class="pw-wrap">
+            <input id="cp-old" type="password" name="current_password" required autocomplete="current-password">
+            <button type="button" class="pw-toggle" data-pw-toggle="cp-old" aria-label="Parolni ko'rsatish">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cp-new1">Yangi parol</label>
+          <div class="pw-wrap">
+            <input id="cp-new1" type="password" name="new_password1" required minlength="8" autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-pw-toggle="cp-new1" aria-label="Parolni ko'rsatish">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cp-new2">Yangi parolni takrorlang</label>
+          <div class="pw-wrap">
+            <input id="cp-new2" type="password" name="new_password2" required minlength="8" autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-pw-toggle="cp-new2" aria-label="Parolni ko'rsatish">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-modal-close>Bekor qilish</button>
+        <button type="submit" class="btn btn-primary">Yangilash</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Add Schedule -->
+<% if (groups.length && semesters.length) { %>
+<div class="modal-overlay" id="modal-add-schedule" aria-hidden="true">
+  <div class="modal-dialog wide" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Jadvalga dars qo'shish</h3>
+      <button type="button" class="modal-close" data-modal-close>×</button>
+    </div>
+    <form method="post" action="/schedule/add/">
+      <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+      <div class="modal-body stack">
+        <div class="form-grid">
+          <div class="field">
+            <label for="as-sem">Semestr</label>
+            <select id="as-sem" name="semester">
+              <% semesters.forEach(function(sem) { %><option value="<%= sem.id %>"><%= sem.name %></option><% }); %>
+            </select>
+          </div>
+          <div class="field">
+            <label for="as-group">Guruh</label>
+            <select id="as-group" name="group">
+              <% groups.forEach(function(g) { %><option value="<%= g.id %>"><%= g.name %></option><% }); %>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="as-wd">Hafta kuni</label>
+            <select id="as-wd" name="weekday">
+              <% weekdays.forEach(function(w) { %><option value="<%= w[0] %>"><%= w[1] %></option><% }); %>
+            </select>
+          </div>
+          <div class="field">
+            <label for="as-start">Boshlanish</label>
+            <input id="as-start" type="time" name="start_time" value="08:30" required>
+          </div>
+          <div class="field">
+            <label for="as-end">Tugash</label>
+            <input id="as-end" type="time" name="end_time" value="09:50" required>
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="as-subj">Fan</label>
+            <input id="as-subj" name="subject" placeholder="Matematika" maxlength="150">
+          </div>
+          <div class="field">
+            <label for="as-room">Xona</label>
+            <input id="as-room" name="room" placeholder="101" maxlength="50">
+          </div>
+          <div class="field">
+            <label for="as-tur">Dars turi</label>
+            <select id="as-tur" name="tur">
+              <% turlar.forEach(function(t) { %><option value="<%= t[0] %>"><%= t[1] %></option><% }); %>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-modal-close>Bekor qilish</button>
+        <button type="submit" class="btn btn-primary">Qo'shish</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Edit Schedule -->
+<div class="modal-overlay" id="modal-edit-schedule" aria-hidden="true">
+  <div class="modal-dialog wide" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Jadvaldagi darsni tahrirlash</h3>
+      <button type="button" class="modal-close" data-modal-close>×</button>
+    </div>
+    <form method="post" id="form-edit-schedule" action="">
+      <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+      <div class="modal-body stack">
+        <div class="form-grid">
+          <div class="field">
+            <label for="es-sem">Semestr</label>
+            <select id="es-sem" name="semester">
+              <% semesters.forEach(function(sem) { %><option value="<%= sem.id %>"><%= sem.name %></option><% }); %>
+            </select>
+          </div>
+          <div class="field">
+            <label for="es-grp">Guruh</label>
+            <select id="es-grp" name="group">
+              <% groups.forEach(function(g) { %><option value="<%= g.id %>"><%= g.name %></option><% }); %>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="es-wd">Hafta kuni</label>
+            <select id="es-wd" name="weekday">
+              <% weekdays.forEach(function(w) { %><option value="<%= w[0] %>"><%= w[1] %></option><% }); %>
+            </select>
+          </div>
+          <div class="field">
+            <label for="es-start">Boshlanish</label>
+            <input id="es-start" type="time" name="start_time" required>
+          </div>
+          <div class="field">
+            <label for="es-end">Tugash</label>
+            <input id="es-end" type="time" name="end_time" required>
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="es-subj">Fan</label>
+            <input id="es-subj" name="subject" maxlength="150">
+          </div>
+          <div class="field">
+            <label for="es-room">Xona</label>
+            <input id="es-room" name="room" maxlength="50">
+          </div>
+          <div class="field">
+            <label for="es-tur">Dars turi</label>
+            <select id="es-tur" name="tur">
+              <% turlar.forEach(function(t) { %><option value="<%= t[0] %>"><%= t[1] %></option><% }); %>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-modal-close>Bekor qilish</button>
+        <button type="submit" class="btn btn-primary">Saqlash</button>
+      </div>
+    </form>
+  </div>
+</div>
+<% } %>
+
+<!-- Modal: Edit Lesson Topic -->
+<div class="modal-overlay" id="modal-edit-lesson" aria-hidden="true">
+  <div class="modal-dialog" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Dars mavzusini o'zgartirish</h3>
+      <button type="button" class="modal-close" data-modal-close>×</button>
+    </div>
+    <form method="post" action="/lessons/save/">
+      <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+      <input type="hidden" name="lesson_id" id="el-id" value="">
+      <div class="modal-body">
+        <div class="field">
+          <label for="el-topic">Mavzu</label>
+          <input id="el-topic" name="topic" maxlength="255" required>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-modal-close>Bekor qilish</button>
+        <button type="submit" class="btn btn-primary">Saqlash</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('click', function (e) {
+  var scBtn = e.target.closest('[data-edit-sched-id]');
+  if (scBtn) {
+    var d = scBtn.dataset;
+    document.getElementById('form-edit-schedule').action = '/schedule/' + d.editSchedId + '/edit/';
+    document.getElementById('es-sem').value = d.editSchedSem;
+    document.getElementById('es-grp').value = d.editSchedGroup;
+    document.getElementById('es-wd').value = d.editSchedWeekday;
+    document.getElementById('es-start').value = d.editSchedStart;
+    document.getElementById('es-end').value = d.editSchedEnd;
+    document.getElementById('es-subj').value = d.editSchedSubject;
+    document.getElementById('es-room').value = d.editSchedRoom;
+    document.getElementById('es-tur').value = d.editSchedTur;
+    window.openModal('modal-edit-schedule');
+    return;
+  }
+  var lBtn = e.target.closest('[data-edit-lesson-id]');
+  if (lBtn) {
+    document.getElementById('el-id').value = lBtn.dataset.editLessonId;
+    document.getElementById('el-topic').value = lBtn.dataset.editLessonTopic || '';
+    window.openModal('modal-edit-lesson');
+  }
+});
+</script>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,184 @@
+<%- include('../partials/header', { title: "Davomatdan o'tmaganlar" }) %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Davomatdan o'tmaganlar</h1>
+    <p class="page-sub"><%= formatDateUz(day) %> kungi kelmagan va sababli o'quvchilar</p>
+  </div>
+</div>
+
+<%- include('./_daybar') %>
+
+<% if (lessons && lessons.length) { %>
+<section class="panel panel-tight">
+  <% lessons.forEach(function(l) { %>
+  <div class="lesson-row">
+    <div>
+      <strong><%= l.group ? l.group.name : '-' %></strong>
+      <% if (l.start_time) { %><span class="sep">·</span><span class="mono muted"><%= l.start_time %>–<%= l.end_time %></span><% } %>
+      <span class="sep">·</span>
+      <span><%= l.topic || 'Mavzu yozilmagan' %></span>
+    </div>
+    <div class="meta-line"><% if (l.finalized_at) { %><span class="txt-ok">Yakunlangan</span><% } else { %>Ochiq<% } %></div>
+  </div>
+  <% }); %>
+</section>
+<% } %>
+
+<% if (group_rows && group_rows.length) { %>
+<section class="panel">
+  <div class="panel-head">
+    <h2 class="panel-title">Guruhlar xulosasi</h2>
+    <% if (group_id) { %><a href="?date=<%= day %>" class="btn btn-sm">← Barcha guruhlar</a><% } %>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Guruh</th>
+          <% if (show_teachers) { %><th>Ustoz</th><% } %>
+          <th>Dars mavzusi</th>
+          <th class="right">O'tmagan</th>
+        </tr>
+      </thead>
+      <tbody>
+      <% group_rows.forEach(function(r) { %>
+        <tr>
+          <td><a href="?date=<%= day %>&amp;group=<%= r.group.id %>" style="font-weight:600;"><%= r.group.name %></a></td>
+          <% if (show_teachers) { %><td class="muted"><%= r.teacher ? r.teacher.full_name : '-' %></td><% } %>
+          <td><%= r.topics.length ? r.topics.join(', ') : '—' %></td>
+          <td class="right mono txt-danger"><%= r.absent %></td>
+        </tr>
+      <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<% } %>
+
+<% if (group_id) { %>
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2 class="panel-title">O'tmaganlar (<span class="mono"><%= absent.length %></span>)</h2>
+      <p class="panel-desc">Jami <%= group_total %> nafar · shundan sababli <%= excused_count %> nafar</p>
+    </div>
+    <div class="row">
+      <% if (!show_teachers && absent && absent.length) { %>
+      <form method="post" action="/groups/<%= group_id %>/attendance-mark-all/"
+            data-confirm="Ushbu guruhdagi barcha kelmagan o'quvchilarni (<%= absent.length %> nafar) keldi deb belgilaysizmi?"
+            style="display:inline;">
+        <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+        <input type="hidden" name="date" value="<%= day %>">
+        <button type="submit" class="btn btn-sm">Barchasini keldi qilish</button>
+      </form>
+      <% } %>
+      <div class="segmented" role="group" aria-label="Holat filtri">
+        <button type="button" class="seg-btn active" data-absent-filter="all">Hammasi</button>
+        <button type="button" class="seg-btn" data-absent-filter="absent">Kelmagan</button>
+        <button type="button" class="seg-btn" data-absent-filter="excused">Sababli</button>
+      </div>
+      <div class="search-input-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="absent-search" placeholder="O'quvchi qidirish..." aria-label="O'quvchi qidirish">
+      </div>
+    </div>
+  </div>
+
+  <% if (absent && absent.length) { %>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>F.I.SH.</th>
+          <th>Guruh</th>
+          <% if (show_teachers) { %><th>Ustoz</th><% } %>
+          <th>Holati</th>
+          <% if (!show_teachers) { %><th class="right">Amallar</th><% } %>
+        </tr>
+      </thead>
+      <tbody>
+      <% absent.forEach(function(s) { const isExc = excused_ids.has(s.id); %>
+        <tr class="absent-row <%= isExc ? 'row-excused' : '' %>" data-status="<%= isExc ? 'excused' : 'absent' %>" data-search-text="<%= s.full_name %> <%= s.group ? s.group.name : '' %>">
+          <td style="font-weight:600;"><%= s.full_name %></td>
+          <td class="muted"><%= s.group ? s.group.name : '-' %></td>
+          <% if (show_teachers) { %><td class="muted"><%= (s.group && s.group.teacher) ? s.group.teacher.full_name : '-' %></td><% } %>
+          <td>
+            <% if (isExc) { %><span class="txt-warn">Sababli</span><% } else { %><span class="txt-danger">Kelmagan</span><% } %>
+          </td>
+          <% if (!show_teachers) { %>
+          <td class="right">
+            <div class="row" style="justify-content:flex-end;">
+              <form method="post" action="/students/<%= s.id %>/attendance-mark/" style="display:inline;">
+                <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+                <input type="hidden" name="date" value="<%= day %>">
+                <button type="submit" class="btn btn-sm btn-primary">Keldi</button>
+              </form>
+              <form method="post" action="/students/<%= s.id %>/excuse/" style="display:inline;">
+                <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+                <input type="hidden" name="date" value="<%= day %>">
+                <button type="submit" class="btn btn-sm"><%= isExc ? 'Bekor qilish' : 'Sababli' %></button>
+              </form>
+            </div>
+          </td>
+          <% } %>
+        </tr>
+      <% }); %>
+      </tbody>
+    </table>
+    <div id="absent-empty-filter" class="search-empty hidden">Tanlangan filtr va qidiruv bo'yicha o'quvchi topilmadi.</div>
+  </div>
+  <% } else { %>
+  <div class="empty-state">
+    <span class="empty-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    </span>
+    <h3>Hamma davomatdan o'tgan</h3>
+    <p>Ushbu guruhda bu kuni kelmagan o'quvchi yo'q.</p>
+  </div>
+  <% } %>
+</section>
+
+<script>
+(function () {
+  var btns = document.querySelectorAll('[data-absent-filter]');
+  var searchEl = document.getElementById('absent-search');
+  var rows = document.querySelectorAll('.absent-row');
+  var emptyEl = document.getElementById('absent-empty-filter');
+  var mode = 'all';
+
+  function applyFilters() {
+    var q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+    var shown = 0;
+    rows.forEach(function (r) {
+      var stOk = mode === 'all' || r.getAttribute('data-status') === mode;
+      var hay = (r.getAttribute('data-search-text') || r.textContent || '').toLowerCase();
+      var qOk = !q || hay.indexOf(q) !== -1;
+      var visible = stOk && qOk;
+      r.style.display = visible ? '' : 'none';
+      if (visible) shown++;
+    });
+    if (emptyEl) emptyEl.classList.toggle('hidden', shown > 0);
+  }
+
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      mode = btn.getAttribute('data-absent-filter');
+      btns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+      applyFilters();
+    });
+  });
+  if (searchEl) searchEl.addEventListener('input', applyFilters);
+})();
+</script>
+<% } else { %>
+<div class="panel empty-state">
+  <span class="empty-icon" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+  </span>
+  <h3>Guruh tanlanmagan</h3>
+  <p>O'tmaganlar ro'yxatini ko'rish uchun yuqoridagi jadvaldan guruhni tanlang.</p>
+</div>
+<% } %>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<%- include('../partials/theme_head') %>
+<title>Kirish — Davomat</title>
+</head>
+<body>
+<div class="auth-page">
+  <header class="public-header">
+    <a href="/" class="brand-mark">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </span>
+      Davomat
+    </a>
+    <nav class="public-nav">
+      <a href="/">Kamera</a>
+      <a href="/face-login/">Yuz bilan kirish</a>
+    </nav>
+    <button type="button" class="theme-btn" data-theme-toggle aria-label="Mavzuni almashtirish">
+      <svg width="16" height="16" data-icon-moon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg width="16" height="16" data-icon-sun style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <span data-theme-label>Tungi</span>
+    </button>
+  </header>
+
+  <div class="auth-split">
+    <aside class="auth-showcase">
+      <div>
+        <h2>Tezkor va aniq davomat nazorati</h2>
+        <p>Yuzni tanish, 6 xonali PIN kod, haftalik dars jadvallari va avtomatik PDF/CSV hisobotlar — bitta tizimda.</p>
+
+        <div class="showcase-list">
+          <div class="showcase-item">
+            <h3>Biometrik va PIN kiosk</h3>
+            <span>O'quvchilar bir soniyada davomatdan o'tadi, ustozlar yuz orqali profiliga kiradi.</span>
+          </div>
+          <div class="showcase-item">
+            <h3>Dars jadvali va to'qnashuv nazorati</h3>
+            <span>Guruh, xona va ustoz vaqtlari avtomatik tekshiriladi.</span>
+          </div>
+          <div class="showcase-item">
+            <h3>Tayyor hisobotlar</h3>
+            <span>Kunlik, haftalik va semestr PDF hamda Excel uchun CSV fayllarni bir bosishda yuklab oling.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="showcase-foot">Davomat boshqaruv tizimi · Tashkent vaqti (UTC+5)</div>
+    </aside>
+
+    <main class="auth-center">
+      <div class="auth-card">
+        <h1>Tizimga kirish</h1>
+        <p class="page-sub">Login va parolingizni kiriting</p>
+
+        <% if (messages && messages.length) { %>
+          <% messages.forEach(function(m) { %><div class="alert <%= m.tags %>"><%= m.text %></div><% }); %>
+        <% } %>
+        <% if (error) { %><div class="alert error"><%= error %></div><% } %>
+
+        <form method="post">
+          <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+          <input type="hidden" name="next" value="<%= next || '' %>">
+
+          <div class="field">
+            <label for="l-user">Login</label>
+            <input id="l-user" type="text" name="username" placeholder="Login" autocomplete="username" required autofocus>
+          </div>
+
+          <div class="field">
+            <label for="l-pass">Parol</label>
+            <div class="pw-wrap">
+              <input id="l-pass" type="password" name="password" placeholder="Parol" autocomplete="current-password" required>
+              <button type="button" class="pw-toggle" data-pw-toggle="l-pass" aria-label="Parolni ko'rsatish">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full">Kirish</button>
+        </form>
+
+        <div class="auth-links">
+          <% if (registration_open) { %><a href="/register/">Ro'yxatdan o'tish</a><% } %>
+          <a href="/">← Kioskga qaytish</a>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="/static/js/app.js?v=4"></script>
+</body>
+</html>

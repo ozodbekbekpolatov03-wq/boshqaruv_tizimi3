@@ -1,0 +1,27 @@
+<%- include('../partials/header', { title: 'Yuz orqali kirish' }) %>
+
+<div style="max-width:560px;margin:20px auto;">
+  <div class="page-header" style="margin-bottom:16px;">
+    <div>
+      <h1 class="page-title">Ustoz: yuz orqali kirish</h1>
+      <p class="page-sub">Kameraga qarang. Yuzingiz tanilsa, boshqaruv paneli avtomatik ochiladi.</p>
+    </div>
+  </div>
+
+  <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+  <div id="cfg" hidden data-checkin-url="/checkin/"></div>
+
+  <div class="panel">
+    <div class="video-stage">
+      <video id="video" autoplay muted playsinline class="cam-video"></video>
+      <div class="viewfinder" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <p id="status" class="cam-status">Modellar yuklanmoqda...</p>
+    <a href="/login/" class="btn">Parol bilan kirish</a>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js"></script>
+<script src="/static/js/face_login.js"></script>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,423 @@
+<%- include('../partials/header', { title: "Guruhlar va o'quvchilar" }) %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Guruhlar va o'quvchilar</h1>
+    <p class="page-sub">
+      <%= groups.length %> ta guruh
+      <span class="sep">·</span>
+      <%= total_students %> nafar o'quvchi
+      <span class="sep">·</span>
+      <%= face_count %> ta yuz kiritilgan
+    </p>
+  </div>
+  <div class="row">
+    <button type="button" class="btn" data-modal-open="modal-new-group">+ Yangi guruh</button>
+    <% if (groups.length) { %>
+    <button type="button" class="btn btn-primary" data-modal-open="modal-new-student">+ Yangi o'quvchi</button>
+    <% } %>
+  </div>
+</div>
+
+<!-- Group selector & live search -->
+<% if (groups.length) { %>
+<div class="panel panel-tight">
+  <div class="toolbar mb-0">
+    <div class="segmented" id="group-tabs" role="tablist">
+      <% groups.forEach(function(g) { %>
+        <button type="button" class="seg-btn tab" data-target="group-<%= g.id %>">
+          <%= g.name %> (<%= g.students.length %>)
+        </button>
+      <% }); %>
+    </div>
+    <div class="search-input-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="group-student-search" placeholder="O'quvchi yoki PIN qidirish..." aria-label="O'quvchi qidirish">
+    </div>
+  </div>
+</div>
+
+<% groups.forEach(function(g) { %>
+<section class="panel group-card" id="group-<%= g.id %>" hidden>
+  <div class="panel-head">
+    <div>
+      <h2 class="panel-title"><%= g.name %></h2>
+      <p class="panel-desc"><%= g.students.length %> ta o'quvchi · yuz kiritilgan: <%= g.students.filter(function(x){ return Boolean(x.face); }).length %> ta</p>
+    </div>
+    <div class="row">
+      <button type="button" class="btn btn-sm"
+              data-edit-group-id="<%= g.id %>"
+              data-edit-group-name="<%= g.name %>">
+        Nomini o'zgartirish
+      </button>
+      <form method="post" action="/groups/<%= g.id %>/delete/"
+            data-confirm="«<%= g.name %>» guruhini o'chirasizmi? O'quvchilar guruhsiz holatga o'tadi.">
+        <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-sm btn-danger">O'chirish</button>
+      </form>
+    </div>
+  </div>
+
+  <% if (g.students.length) { %>
+    <div class="group-student-list">
+    <% g.students.forEach(function(s) { %>
+    <div class="student-item" data-search-text="<%= s.full_name %> <%= s.pin %>">
+      <div class="student-main">
+        <% if (s.photo_url) { %>
+          <img class="student-avatar" src="<%= s.photo_url %>" alt="">
+        <% } else { %>
+          <span class="student-avatar" aria-hidden="true"><%= (s.full_name || 'O').slice(0, 1).toUpperCase() %></span>
+        <% } %>
+        <div class="student-info">
+          <div class="student-name"><%= s.full_name %></div>
+          <div class="meta-line">
+            PIN: <span class="mono"><%= s.pin %></span>
+            <span class="sep">·</span>
+            <% if (s.face) { %><span class="txt-ok">Yuz kiritilgan</span><% } else { %><span class="txt-danger">Yuz kiritilmagan</span><% } %>
+          </div>
+        </div>
+      </div>
+      <div class="student-actions">
+        <a href="/enroll/<%= s.id %>/" class="btn btn-sm"><%= s.face ? 'Yuzni yangilash' : 'Yuzni kiritish' %></a>
+        <button type="button" class="btn btn-sm"
+                data-history-student-id="<%= s.id %>"
+                data-history-student-name="<%= s.full_name %>">Tarix</button>
+        <button type="button" class="btn btn-sm"
+                data-edit-student-id="<%= s.id %>"
+                data-edit-student-name="<%= s.full_name %>"
+                data-edit-student-group="<%= s.group_id %>">Tahrirlash</button>
+        <form method="post" action="/students/<%= s.id %>/delete/"
+              data-confirm="<%= s.full_name %> o'chirilsinmi? Davomat tarixi ham o'chadi.">
+          <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+          <button type="submit" class="btn btn-sm btn-danger">O'chirish</button>
+        </form>
+      </div>
+    </div>
+    <% }); %>
+    </div>
+    <div class="search-empty hidden group-search-empty">Bu guruhda so'rov bo'yicha o'quvchi topilmadi.</div>
+  <% } else { %>
+    <div class="empty-state">
+      <span class="empty-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+      </span>
+      <h3>Bu guruhda hali o'quvchi yo'q</h3>
+      <p>Birinchi o'quvchini qo'shib, yuzini kiritishga o'ting.</p>
+      <button type="button" class="btn btn-primary" data-modal-open="modal-new-student">+ O'quvchi qo'shish</button>
+    </div>
+  <% } %>
+</section>
+<% }); %>
+<% } else { %>
+<div class="panel empty-state">
+  <span class="empty-icon" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+  </span>
+  <h3>Hozircha guruhlar yo'q</h3>
+  <p>Boshlash uchun birinchi o'quv guruhingizni yarating.</p>
+  <button type="button" class="btn btn-primary" data-modal-open="modal-new-group">+ Birinchi guruhni yaratish</button>
+</div>
+<% } %>
+
+<!-- Free students -->
+<% if (free_students && free_students.length) { %>
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2 class="panel-title">Guruhsiz o'quvchilar (<%= free_students.length %>)</h2>
+      <p class="panel-desc">Istalgan guruhingizga biriktirishingiz mumkin</p>
+    </div>
+  </div>
+  <% free_students.forEach(function(s) { %>
+  <div class="student-item free-student-item" data-search-text="<%= s.full_name %> <%= s.pin %>">
+    <div class="student-main">
+      <% if (s.photo_url) { %>
+        <img class="student-avatar" src="<%= s.photo_url %>" alt="">
+      <% } else { %>
+        <span class="student-avatar" aria-hidden="true"><%= (s.full_name || 'O').slice(0, 1).toUpperCase() %></span>
+      <% } %>
+      <div class="student-info">
+        <div class="student-name"><%= s.full_name %></div>
+        <div class="meta-line">PIN: <span class="mono"><%= s.pin %></span></div>
+      </div>
+    </div>
+    <% if (groups.length) { %>
+    <form method="post" action="/students/assign/" class="row">
+      <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+      <input type="hidden" name="student_id" value="<%= s.id %>">
+      <select name="group_id" required aria-label="Guruh" style="min-height:34px;padding:4px 10px;">
+        <% groups.forEach(function(g) { %><option value="<%= g.id %>"><%= g.name %></option><% }); %>
+      </select>
+      <button type="submit" class="btn btn-sm btn-primary">Biriktirish</button>
+    </form>
+    <% } %>
+  </div>
+  <% }); %>
+</section>
+<% } %>
+
+<!-- Modal: New Group -->
+<div class="modal-overlay" id="modal-new-group" aria-hidden="true">
+  <div class="modal-dialog" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Yangi guruh yaratish</h3>
+      <button type="button" class="modal-close" data-modal-close>×</button>
+    </div>
+    <form method="post" action="/groups/create/">
+      <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+      <div class="modal-body">
+        <div class="field">
+          <label for="ng-name">Guruh nomi</label>
+          <input id="ng-name" type="text" name="name" maxlength="100" placeholder="Masalan: KI-21" required>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-modal-close>Bekor qilish</button>
+        <button type="submit" class="btn btn-primary">Yaratish</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Rename Group -->
+<div class="modal-overlay" id="modal-rename-group" aria-hidden="true">
+  <div class="modal-dialog" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Guruh nomini o'zgartirish</h3>
+      <button type="button" class="modal-close" data-modal-close>×</button>
+    </div>
+    <form method="post" id="form-rename-group" action="">
+      <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+      <div class="modal-body">
+        <div class="field">
+          <label for="rg-name">Yangi nom</label>
+          <input id="rg-name" type="text" name="name" maxlength="100" required>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-modal-close>Bekor qilish</button>
+        <button type="submit" class="btn btn-primary">Saqlash</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: New Student -->
+<% if (groups.length) { %>
+<div class="modal-overlay" id="modal-new-student" aria-hidden="true">
+  <div class="modal-dialog" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>Yangi o'quvchi qo'shish</h3>
+      <button type="button" class="modal-close" data-modal-close>×</button>
+    </div>
+    <form method="post" action="/students/add/">
+      <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+      <div class="modal-body stack">
+        <div class="field">
+          <label for="ns-name">F.I.SH.</label>
+          <input id="ns-name" type="text" name="full_name" maxlength="200" placeholder="Familiya Ism Sharif" required>
+        </div>
+        <div class="field">
+          <label for="ns-group">Guruh</label>
+          <select id="ns-group" name="group_id" required>
+            <% groups.forEach(function(g) { %><option value="<%= g.id %>"><%= g.name %></option><% }); %>
+          </select>
+        </div>
+        <p class="field-hint" style="margin:0;">Qo'shilgandan so'ng darhol yuzni kiritish sahifasiga o'tasiz.</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-modal-close>Bekor qilish</button>
+        <button type="submit" class="btn btn-primary">Qo'shish</button>
+      </div>
+    </form>
+  </div>
+</div>
+<% } %>
+
+<!-- Modal: Edit Student -->
+<div class="modal-overlay" id="modal-edit-student" aria-hidden="true">
+  <div class="modal-dialog" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3>O'quvchini tahrirlash</h3>
+      <button type="button" class="modal-close" data-modal-close>×</button>
+    </div>
+    <form method="post" id="form-edit-student" action="">
+      <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+      <div class="modal-body stack">
+        <div class="field">
+          <label for="es-name">F.I.SH.</label>
+          <input id="es-name" type="text" name="full_name" maxlength="200" required>
+        </div>
+        <div class="field">
+          <label for="es-group">Guruh</label>
+          <select id="es-group" name="group_id">
+            <% groups.forEach(function(gg) { %><option value="<%= gg.id %>"><%= gg.name %></option><% }); %>
+          </select>
+        </div>
+        <label class="row" style="font-size:13.5px;cursor:pointer;">
+          <input type="checkbox" id="es-new-pin" name="new_pin" value="1"> Yangi 6 xonali PIN yaratish
+        </label>
+      </div>
+      <div class="modal-foot" style="justify-content:space-between;">
+        <button type="button" class="btn btn-sm" id="btn-unassign-student">Guruhdan chiqarish</button>
+        <div class="row">
+          <button type="button" class="btn" data-modal-close>Bekor qilish</button>
+          <button type="submit" class="btn btn-primary">Saqlash</button>
+        </div>
+      </div>
+    </form>
+    <form method="post" action="/students/assign/" id="form-unassign-student" hidden>
+      <input type="hidden" name="csrfmiddlewaretoken" value="<%= csrfToken %>">
+      <input type="hidden" name="student_id" id="unassign-student-id" value="">
+      <input type="hidden" name="group_id" value="">
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Student Attendance History -->
+<div class="modal-overlay" id="modal-history" aria-hidden="true">
+  <div class="modal-dialog wide" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="history-title">Davomat tarixi</h3>
+      <button type="button" class="modal-close" data-modal-close>×</button>
+    </div>
+    <div class="modal-body" id="history-body">
+      <p class="muted">Yuklanmoqda...</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-modal-close>Yopish</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/groups.js" defer></script>
+<script>
+(function () {
+  var searchEl = document.getElementById('group-student-search');
+  function applySearch() {
+    if (!searchEl) return;
+    var q = searchEl.value.trim().toLowerCase();
+    document.querySelectorAll('.group-card').forEach(function (card) {
+      var items = card.querySelectorAll('.student-item');
+      if (!items.length) return;
+      var shown = 0;
+      items.forEach(function (el) {
+        var hay = (el.getAttribute('data-search-text') || el.textContent || '').toLowerCase();
+        var vis = !q || hay.indexOf(q) !== -1;
+        el.style.display = vis ? '' : 'none';
+        if (vis) shown++;
+      });
+      var empty = card.querySelector('.group-search-empty');
+      if (empty) empty.classList.toggle('hidden', shown > 0);
+    });
+    document.querySelectorAll('.free-student-item').forEach(function (el) {
+      var hay = (el.getAttribute('data-search-text') || el.textContent || '').toLowerCase();
+      el.style.display = !q || hay.indexOf(q) !== -1 ? '' : 'none';
+    });
+  }
+  if (searchEl) searchEl.addEventListener('input', applySearch);
+
+  document.addEventListener('click', function (e) {
+    var gBtn = e.target.closest('[data-edit-group-id]');
+    if (gBtn) {
+      document.getElementById('form-rename-group').action = '/groups/' + gBtn.dataset.editGroupId + '/rename/';
+      document.getElementById('rg-name').value = gBtn.dataset.editGroupName || '';
+      window.openModal('modal-rename-group');
+      return;
+    }
+
+    var sBtn = e.target.closest('[data-edit-student-id]');
+    if (sBtn) {
+      var sid = sBtn.dataset.editStudentId;
+      document.getElementById('form-edit-student').action = '/students/' + sid + '/edit/';
+      document.getElementById('es-name').value = sBtn.dataset.editStudentName || '';
+      document.getElementById('es-group').value = sBtn.dataset.editStudentGroup || '';
+      document.getElementById('es-new-pin').checked = false;
+      document.getElementById('unassign-student-id').value = sid;
+      window.openModal('modal-edit-student');
+      return;
+    }
+
+    var hBtn = e.target.closest('[data-history-student-id]');
+    if (hBtn) {
+      var hid = hBtn.dataset.historyStudentId;
+      document.getElementById('history-title').textContent = (hBtn.dataset.historyStudentName || '') + ' — davomat tarixi';
+      var body = document.getElementById('history-body');
+      body.textContent = '';
+      var loadingP = document.createElement('p');
+      loadingP.className = 'muted';
+      loadingP.textContent = 'Yuklanmoqda...';
+      body.appendChild(loadingP);
+      window.openModal('modal-history');
+
+      fetch('/api/students/' + encodeURIComponent(hid) + '/history/')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          body.textContent = '';
+          if (!data.ok || !data.history.length) {
+            var empty = document.createElement('div');
+            empty.className = 'empty-state';
+            var p = document.createElement('p');
+            p.textContent = 'Hozircha davomat yozuvlari yo‘q.';
+            empty.appendChild(p);
+            body.appendChild(empty);
+            return;
+          }
+          var wrap = document.createElement('div');
+          wrap.className = 'table-wrap';
+          var table = document.createElement('table');
+          var thead = document.createElement('thead');
+          var htr = document.createElement('tr');
+          ['Sana', 'Holati', 'Vaqt', 'Dars'].forEach(function (label) {
+            var th = document.createElement('th');
+            th.textContent = label;
+            htr.appendChild(th);
+          });
+          thead.appendChild(htr);
+          table.appendChild(thead);
+
+          var tbody = document.createElement('tbody');
+          data.history.forEach(function (h) {
+            var tr = document.createElement('tr');
+            var tdDate = document.createElement('td');
+            tdDate.className = 'mono';
+            tdDate.textContent = h.date_uz || '';
+            var tdSt = document.createElement('td');
+            tdSt.className = h.status === 'Keldi' ? 'txt-ok' : 'txt-warn';
+            tdSt.textContent = h.status || '';
+            var tdTime = document.createElement('td');
+            tdTime.className = 'mono';
+            tdTime.textContent = h.time || '—';
+            var tdLesson = document.createElement('td');
+            tdLesson.className = 'mono muted';
+            tdLesson.textContent = h.lesson_time || '—';
+            tr.appendChild(tdDate);
+            tr.appendChild(tdSt);
+            tr.appendChild(tdTime);
+            tr.appendChild(tdLesson);
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody);
+          wrap.appendChild(table);
+          body.appendChild(wrap);
+        })
+        .catch(function () {
+          body.textContent = '';
+          var errP = document.createElement('p');
+          errP.className = 'txt-danger';
+          errP.textContent = 'Tarixni yuklab bo‘lmadi.';
+          body.appendChild(errP);
+        });
+    }
+  });
+
+  var unassignBtn = document.getElementById('btn-unassign-student');
+  if (unassignBtn) {
+    unassignBtn.addEventListener('click', function () {
+      document.getElementById('form-unassign-student').submit();
+    });
+  }
+})();
+</script>
+
+<%- include('../partials/footer') %>

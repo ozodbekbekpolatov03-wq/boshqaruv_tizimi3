@@ -1,0 +1,47 @@
+<%
+  const grpQuery = group_id ? '&group=' + encodeURIComponent(group_id) : '';
+  const qs = '?date=' + encodeURIComponent(day) + grpQuery;
+  const prevQs = typeof prev_day !== 'undefined' ? '?date=' + encodeURIComponent(prev_day) + grpQuery : '';
+  const nextQs = typeof next_day !== 'undefined' ? '?date=' + encodeURIComponent(next_day) + grpQuery : '';
+  const todayQs = '?date=' + encodeURIComponent(today) + grpQuery;
+%>
+<div class="panel panel-tight">
+  <div class="toolbar mb-0">
+    <form method="get" class="filter-form" data-no-loading>
+      <div class="date-stepper">
+        <% if (prevQs) { %>
+        <a href="<%= prevQs %>" class="btn btn-sm btn-icon" title="Oldingi kun" aria-label="Oldingi kun">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </a>
+        <% } %>
+        <input id="d-date" type="date" name="date" value="<%= day %>" aria-label="Sana">
+        <% if (nextQs) { %>
+        <a href="<%= nextQs %>" class="btn btn-sm btn-icon" title="Keyingi kun" aria-label="Keyingi kun">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+        <% } %>
+        <% if (day !== today) { %>
+        <a href="<%= todayQs %>" class="btn btn-sm">Bugun</a>
+        <% } %>
+      </div>
+
+      <select id="d-group" name="group" aria-label="Guruh" style="min-height:36px;padding:6px 10px;">
+        <option value="">Barcha guruhlar</option>
+        <% groups.forEach(function(g) { %>
+        <option value="<%= g.id %>" <%= g.id === group_id ? 'selected' : '' %>><%= g.name %></option>
+        <% }); %>
+      </select>
+      <button type="submit" class="btn btn-sm btn-primary">Ko'rish</button>
+    </form>
+
+    <div class="export-group">
+      <a href="/daily-pdf/<%= qs %>" class="btn btn-sm" title="Kunlik PDF hisobot">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Kunlik PDF
+      </a>
+      <a href="/weekly-pdf/<%= qs %>" class="btn btn-sm" title="Haftalik PDF hisobot">Haftalik PDF</a>
+      <a href="/semester-pdf/<%= qs %>" class="btn btn-sm" title="Semestr PDF hisobot">Semestr PDF</a>
+      <a href="/export-csv/<%= qs %>" class="btn btn-sm" title="Excel uchun CSV">CSV</a>
+    </div>
+  </div>
+</div>

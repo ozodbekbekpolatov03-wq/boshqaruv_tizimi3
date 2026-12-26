@@ -11,7 +11,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let busy = false;
 
 const clock = document.getElementById("clock");
-const tick = () => { clock.textContent = new Date().toLocaleTimeString("uz", { hour: "2-digit", minute: "2-digit" }); };
+const dateEl = document.getElementById("kiosk-date");
+const tick = () => {
+  const now = new Date();
+  clock.textContent = now.toLocaleTimeString("uz-UZ", { timeZone: "Asia/Tashkent", hour: "2-digit", minute: "2-digit" });
+  if (dateEl) {
+    dateEl.textContent = now.toLocaleDateString("uz-UZ", { timeZone: "Asia/Tashkent", day: "2-digit", month: "2-digit", year: "numeric" });
+  }
+};
 tick(); setInterval(tick, 1000);
 
 function esc(t) { const d = document.createElement("div"); d.textContent = t == null ? "" : t; return d.innerHTML; }
@@ -49,7 +56,7 @@ async function send(payload) {
   } catch (e) {
     console.error("Server javobi:", res.status, text.slice(0, 500));
     return { ok: false, error: "Server xatosi (" + res.status + ")",
-             debug: "Terminaldagi (runserver) xatoga qarang" };
+             debug: "Server jurnallariga qarang" };
   }
 }
 
