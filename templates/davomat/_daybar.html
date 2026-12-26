@@ -1,0 +1,31 @@
+<div class="panel panel-tight">
+  <div class="toolbar mb-0">
+    <form method="get" class="filter-form" data-no-loading>
+      <div class="date-stepper">
+        <a href="?date={{ prev_day }}{% if group_id %}&group={{ group_id }}{% endif %}" class="btn btn-sm btn-icon" title="Oldingi kun" aria-label="Oldingi kun">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </a>
+        <input id="d-date" type="date" name="date" value="{{ day }}" aria-label="Sana">
+        <a href="?date={{ next_day }}{% if group_id %}&group={{ group_id }}{% endif %}" class="btn btn-sm btn-icon" title="Keyingi kun" aria-label="Keyingi kun">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+        {% if day != today %}
+        <a href="?date={{ today }}{% if group_id %}&group={{ group_id }}{% endif %}" class="btn btn-sm">Bugun</a>
+        {% endif %}
+      </div>
+      <select name="group" aria-label="Guruh" style="min-height:36px;padding:6px 10px;">
+        <option value="">Barcha guruhlar</option>
+        {% for g in groups %}
+        <option value="{{ g.id }}" {% if g.id == group_id %}selected{% endif %}>{{ g.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-sm btn-primary">Ko'rish</button>
+    </form>
+    <div class="export-group">
+      <a href="/daily-pdf/?date={{ day }}{% if group_id %}&group={{ group_id }}{% endif %}" class="btn btn-sm">Kunlik PDF</a>
+      <a href="/weekly-pdf/?date={{ day }}{% if group_id %}&group={{ group_id }}{% endif %}" class="btn btn-sm">Haftalik PDF</a>
+      <a href="/semester-pdf/?date={{ day }}{% if group_id %}&group={{ group_id }}{% endif %}" class="btn btn-sm">Semestr PDF</a>
+      <a href="/export-csv/?date={{ day }}{% if group_id %}&group={{ group_id }}{% endif %}" class="btn btn-sm">CSV</a>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,41 @@
+{% extends "davomat/base.html" %}
+{% block title %}Semestrlar{% endblock %}
+{% block page_label %}Semestrlar{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Semestrlar</h1><p class="page-sub">O'quv davrlarini boshqaring</p></div></div>
+<section class="panel">
+  <h2 class="panel-title" style="margin-bottom:12px;">Yangi semestr qo'shish</h2>
+  <form method="post" action="/semesters/create/" class="form-grid-3">
+    {% csrf_token %}
+    <div class="field"><label for="s-name">Nomi</label><input id="s-name" type="text" name="name" placeholder="2026-2027 Kuzgi" required></div>
+    <div class="field"><label for="s-start">Boshlanish</label><input id="s-start" type="date" name="start_date" required></div>
+    <div class="field"><label for="s-end">Tugash</label><input id="s-end" type="date" name="end_date" required></div>
+    <div><button type="submit" class="btn btn-primary">Qo'shish</button></div>
+  </form>
+</section>
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Nomi</th><th>Boshlanish</th><th>Tugash</th><th>Holati</th><th class="right">Amallar</th></tr></thead>
+      <tbody>
+      {% for sem in semesters %}
+        <tr>
+          <td style="font-weight:600;">{{ sem.name }}</td>
+          <td class="mono">{{ sem.start_date|date:"d.m.Y" }}</td>
+          <td class="mono">{{ sem.end_date|date:"d.m.Y" }}</td>
+          <td>{% if sem.is_active %}<span class="txt-ok">Faol</span>{% else %}<span class="muted">Nofaol</span>{% endif %}</td>
+          <td class="right">
+            <div class="row" style="justify-content:flex-end;">
+              <form method="post" action="/semesters/{{ sem.id }}/toggle/" style="display:inline;">{% csrf_token %}<button type="submit" class="btn btn-sm">{% if sem.is_active %}Nofaol qilish{% else %}Faollashtirish{% endif %}</button></form>
+              <form method="post" action="/semesters/{{ sem.id }}/delete/" data-confirm="«{{ sem.name }}» semestrini o'chirasizmi?" style="display:inline;">{% csrf_token %}<button type="submit" class="btn btn-sm btn-danger">O'chirish</button></form>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="muted">Semestrlar yo'q.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

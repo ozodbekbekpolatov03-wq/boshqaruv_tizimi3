@@ -1,0 +1,27 @@
+{% extends "davomat/base.html" %}
+{% load static %}
+{% block title %}Ustoz yuzini kiritish{% endblock %}
+{% block page_label %}Yuz kiritish{% endblock %}
+{% block content %}
+<div class="panel" style="max-width:560px;margin:0 auto;">
+  <h1 class="page-title">{{ teacher.full_name }}</h1>
+  <p class="page-sub" style="margin-bottom:16px;">Profilga yuz orqali kirish uchun namunani saqlang</p>
+  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+  <div class="video-stage">
+    <video id="video" class="cam-video" autoplay playsinline muted></video>
+    <div class="viewfinder" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
+  <p id="msg" class="cam-status">Modellar yuklanmoqda...</p>
+  <div class="progress-track"><div id="enroll-progress" class="progress-fill"></div></div>
+  <button id="btn" type="button" class="btn btn-primary w-full" disabled>Yuzni saqlash</button>
+  <div class="mt-2"><a href="/profile/" class="btn btn-sm">← Profilga</a></div>
+</div>
+<div id="cfg" hidden
+     data-save-url="/enroll/teacher/{{ teacher.id }}/save/"
+     data-done-url="/profile/"
+     data-is-student="0"></div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js"></script>
+<script src="{% static 'js/enroll.js' %}?v=4"></script>
+{% endblock %}

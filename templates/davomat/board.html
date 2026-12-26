@@ -1,0 +1,127 @@
+{% extends "davomat/base.html" %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+{% block page_label %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Davomat ko'rsatkichlari</h1>
+    <p class="page-sub">{{ day_uz }} kungi holat va oxirgi 7 kunlik dinamika</p>
+  </div>
+  <div class="row">
+    {% if is_today %}
+    <button type="button" class="btn btn-sm" id="btn-refresh-board">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      Yangilash
+    </button>
+    {% endif %}
+    {% if request.user.teacher_profile %}<a href="/groups/" class="btn btn-primary">Guruhlar va o'quvchilar</a>{% endif %}
+  </div>
+</div>
+{% include "davomat/_daybar.html" %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Jami o'quvchilar</span><span class="stat-icon accent"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span></div>
+    <span class="stat-num">{{ total_count }}</span>
+    <span class="stat-meta">{{ groups|length }} ta guruh bo'yicha</span>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Davomatdan o'tgan</span><span class="stat-icon ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span></div>
+    <span class="stat-num stat-came">{{ came_count }}</span>
+    <div>
+      <div class="stat-meta"><span class="mono">{{ attendance_rate }}%</span> qatnashish darajasi</div>
+      <div class="stat-bar"><div class="stat-bar-fill {% if attendance_rate < 50 %}low{% elif attendance_rate < 80 %}mid{% endif %}" style="width:{{ attendance_rate }}%"></div></div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">O'tmagan</span><span class="stat-icon danger"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span></div>
+    <span class="stat-num stat-absent">{{ absent_count }}</span>
+    <span class="stat-meta">Sababsiz kelmaganlar</span>
+  </div>
+  <div class="stat-card">
+    <div class="stat-top"><span class="stat-label">Sababli</span><span class="stat-icon warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span></div>
+    <span class="stat-num stat-excused">{{ excused_count }}</span>
+    <span class="stat-meta">Sababli deb belgilangan</span>
+  </div>
+</div>
+<div class="grid-charts">
+  <section class="panel mb-0">
+    <div class="panel-head"><h2 class="panel-title">Oxirgi 7 kunlik davomat trendi</h2></div>
+    <div class="chart-box"><canvas id="trendChart"></canvas></div>
+  </section>
+  <section class="panel mb-0">
+    <div class="panel-head"><h2 class="panel-title">Bugungi taqsimot</h2></div>
+    <div class="chart-box-sm">{% if total_count > 0 %}<canvas id="donutChart"></canvas>{% else %}<div class="empty-state"><p>Hozircha o'quvchilar qo'shilmagan.</p></div>{% endif %}</div>
+  </section>
+</div>
+<section class="panel mt-3">
+  <div class="panel-head">
+    <h2 class="panel-title">Guruhlar kesimida xulosa</h2>
+    <div class="search-input-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" placeholder="Guruh qidirish..." data-search-input=".board-group-row">
+    </div>
+  </div>
+  {% if group_rows %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Guruh</th>{% if show_teachers %}<th>Ustoz</th>{% endif %}<th class="right">Jami</th><th class="right">O'tgan</th><th class="right">O'tmagan</th><th class="right">Sababli</th><th class="right">Qatnashish</th></tr></thead>
+      <tbody>
+      {% for r in group_rows %}
+        <tr class="board-group-row" data-search-text="{{ r.group.name }} {{ r.teacher.full_name|default:'' }}">
+          <td><a href="/present/?date={{ day }}&group={{ r.group.id }}" style="font-weight:600;">{{ r.group.name }}</a></td>
+          {% if show_teachers %}<td class="muted">{{ r.teacher.full_name|default:"-" }}</td>{% endif %}
+          <td class="right mono">{{ r.total }}</td>
+          <td class="right mono txt-ok">{{ r.came }}</td>
+          <td class="right mono txt-danger">{{ r.absent }}</td>
+          <td class="right mono txt-warn">{{ r.excused }}</td>
+          <td class="right mono">{{ r.rate }}%</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="search-empty hidden" data-search-empty=".board-group-row">So'rov bo'yicha guruh topilmadi.</div>
+  </div>
+  {% else %}
+  <div class="empty-state"><p>Hozircha guruhlar yo'q.</p></div>
+  {% endif %}
+</section>
+<script id="chart-data" type="application/json">{{ trend_json|safe }}</script>
+{% endblock %}
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/board.js' %}?v=4"></script>
+<script>
+(function () {
+  var el = document.getElementById('chart-data');
+  if (!el || typeof Chart === 'undefined') return;
+  var data = JSON.parse(el.textContent);
+  var tCtx = document.getElementById('trendChart');
+  if (tCtx) {
+    new Chart(tCtx, {
+      type: 'line',
+      data: {
+        labels: data.trend.map(function (x) { return x.label; }),
+        datasets: [
+          { label: "O'tgan", data: data.trend.map(function (x) { return x.came; }), borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,0.12)', fill: true, tension: 0.35 },
+          { label: "O'tmagan", data: data.trend.map(function (x) { return x.absent; }), borderColor: '#dc2626', tension: 0.35 },
+          { label: "Sababli", data: data.trend.map(function (x) { return x.excused; }), borderColor: '#d97706', tension: 0.35 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+  var dCtx = document.getElementById('donutChart');
+  if (dCtx) {
+    new Chart(dCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ["O'tgan", "O'tmagan", "Sababli"],
+        datasets: [{ data: [data.today.came, data.today.absent, data.today.excused], backgroundColor: ['#16a34a', '#dc2626', '#d97706'], borderWidth: 0 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+})();
+</script>
+{% endblock %}

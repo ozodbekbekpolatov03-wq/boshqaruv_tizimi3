@@ -1,0 +1,35 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/timetable.css' %}?v=4">
+{% if timetable.has_items %}
+<div class="table-wrap">
+  <table class="tt-table">
+    <thead>
+      <tr>
+        <th class="tt-day-col">Kun</th>
+        {% for s in timetable.slots %}
+        <th><div>{{ s.num }}-para</div><div class="tt-time">{{ s.time }}</div></th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in timetable.rows %}
+      <tr>
+        <th class="tt-day-col">{{ row.day }}</th>
+        {% for cell in row.cells %}
+        <td>
+          {% for item in cell %}
+          <div class="tt-card {% if item.bands %}{{ item.bands.0 }}{% endif %}">
+            <div class="tt-title">{{ item.title }}</div>
+            <div class="tt-meta">{{ item.groups }}{% if item.room %} · {{ item.room }}{% endif %}</div>
+          </div>
+          {% endfor %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state"><p>Faol semestr uchun dars jadvali hali kiritilmagan.</p></div>
+{% endif %}

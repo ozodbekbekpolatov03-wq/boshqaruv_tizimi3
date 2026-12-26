@@ -1,0 +1,73 @@
+{% extends "davomat/base.html" %}
+{% block title %}O'tmaganlar{% endblock %}
+{% block page_label %}O'tmaganlar{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Davomatdan o'tmaganlar</h1><p class="page-sub">{{ day_uz }} kungi ro'yxat</p></div></div>
+{% include "davomat/_daybar.html" %}
+<section class="panel">
+  <div class="panel-head"><h2 class="panel-title">Guruhlar</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Guruh</th>{% if show_teachers %}<th>Ustoz</th>{% endif %}<th class="right">O'tmagan</th><th class="right">Sababli</th></tr></thead>
+      <tbody>
+      {% for r in group_rows %}
+        <tr>
+          <td><a href="/absent/?date={{ day }}&group={{ r.group.id }}" style="font-weight:600;">{{ r.group.name }}</a></td>
+          {% if show_teachers %}<td class="muted">{{ r.teacher.full_name|default:"-" }}</td>{% endif %}
+          <td class="right mono txt-danger">{{ r.absent }}</td>
+          <td class="right mono txt-warn">{{ r.excused }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="muted">Guruhlar yo'q.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% if group_id %}
+<section class="panel">
+  <div class="panel-head">
+    <h2 class="panel-title">O'tmaganlar ({{ absent|length }})</h2>
+    <div class="row">
+      {% if not show_teachers and absent %}
+      <form method="post" action="/groups/{{ group_id }}/attendance-mark-all/" data-confirm="Ushbu guruhdagi barcha kelmagan o'quvchilar keldi deb belgilansinmi?">
+        {% csrf_token %}<input type="hidden" name="date" value="{{ day }}">
+        <button type="submit" class="btn btn-sm btn-primary">Barchasini keldi qilish</button>
+      </form>
+      {% endif %}
+      <div class="search-input-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="absent-search" placeholder="O'quvchi qidirish...">
+      </div>
+    </div>
+  </div>
+  {% if absent %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>F.I.SH.</th><th>Holati</th>{% if not show_teachers %}<th class="right">Amallar</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for s in absent %}
+        <tr class="absent-row {% if s.id in excused_ids %}row-excused{% endif %}" data-search-text="{{ s.full_name }}">
+          <td style="font-weight:600;">{{ s.full_name }}</td>
+          <td>{% if s.id in excused_ids %}<span class="txt-warn">Sababli</span>{% else %}<span class="txt-danger">Kelmagan</span>{% endif %}</td>
+          {% if not show_teachers %}
+          <td class="right">
+            <div class="row" style="justify-content:flex-end;">
+              <form method="post" action="/students/{{ s.id }}/attendance-mark/" style="display:inline;">{% csrf_token %}<input type="hidden" name="date" value="{{ day }}"><button type="submit" class="btn btn-sm btn-primary">Keldi</button></form>
+              <form method="post" action="/students/{{ s.id }}/excuse/" style="display:inline;">{% csrf_token %}<input type="hidden" name="date" value="{{ day }}"><button type="submit" class="btn btn-sm">{% if s.id in excused_ids %}Bekor qilish{% else %}Sababli{% endif %}</button></form>
+            </div>
+          </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div id="absent-empty-filter" class="search-empty hidden">Qidiruv bo'yicha o'quvchi topilmadi.</div>
+  </div>
+  {% else %}<div class="empty-state"><p>Hamma davomatdan o'tgan.</p></div>{% endif %}
+</section>
+<script>
+(function(){var inp=document.getElementById('absent-search'),rows=document.querySelectorAll('.absent-row'),emp=document.getElementById('absent-empty-filter');if(inp)inp.addEventListener('input',function(){var q=inp.value.trim().toLowerCase(),n=0;rows.forEach(function(r){var ok=!q||(r.getAttribute('data-search-text')||'').toLowerCase().indexOf(q)!==-1;r.style.display=ok?'':'none';if(ok)n++;});if(emp)emp.classList.toggle('hidden',n>0);});})();
+</script>
+{% endif %}
+{% endblock %}

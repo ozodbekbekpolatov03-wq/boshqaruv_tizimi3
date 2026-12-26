@@ -1,0 +1,65 @@
+{% extends "davomat/base.html" %}
+{% block title %}O'tganlar{% endblock %}
+{% block page_label %}O'tganlar{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1 class="page-title">Davomatdan o'tganlar</h1><p class="page-sub">{{ day_uz }} kungi natijalar</p></div></div>
+{% include "davomat/_daybar.html" %}
+<section class="panel">
+  <div class="panel-head"><h2 class="panel-title">Guruhlar</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Guruh</th>{% if show_teachers %}<th>Ustoz</th>{% endif %}<th class="right">Jami</th><th class="right">O'tgan</th><th class="right">O'tmagan</th><th class="right">Foiz</th></tr></thead>
+      <tbody>
+      {% for r in group_rows %}
+        <tr>
+          <td><a href="/present/?date={{ day }}&group={{ r.group.id }}" style="font-weight:600;">{{ r.group.name }}</a></td>
+          {% if show_teachers %}<td class="muted">{{ r.teacher.full_name|default:"-" }}</td>{% endif %}
+          <td class="right mono">{{ r.total }}</td>
+          <td class="right mono txt-ok">{{ r.came }}</td>
+          <td class="right mono txt-danger">{{ r.absent }}</td>
+          <td class="right mono">{{ r.rate }}%</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">Guruhlar yo'q.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% if group_id %}
+<section class="panel">
+  <div class="panel-head">
+    <h2 class="panel-title">O'tganlar ({{ came|length }})</h2>
+    <div class="search-input-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" placeholder="O'quvchi qidirish..." data-search-input=".present-row">
+    </div>
+  </div>
+  {% if came %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>F.I.SH.</th><th>Guruh</th><th>Vaqt</th>{% if not show_teachers %}<th class="right">Amal</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for item in came %}
+        <tr class="present-row" data-search-text="{{ item.student.full_name }}">
+          <td style="font-weight:600;">{{ item.student.full_name }}</td>
+          <td class="muted">{{ item.student.group.name|default:"-" }}</td>
+          <td class="mono txt-ok">{{ item.time }}</td>
+          {% if not show_teachers %}
+          <td class="right">
+            <form method="post" action="/students/{{ item.student.id }}/attendance-remove/" style="display:inline;">
+              {% csrf_token %}<input type="hidden" name="date" value="{{ day }}">
+              <button type="submit" class="btn btn-sm btn-danger">Olib tashlash</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="search-empty hidden" data-search-empty=".present-row">So'rov bo'yicha o'quvchi topilmadi.</div>
+  </div>
+  {% else %}<div class="empty-state"><p>Bu kunda hali hech kim davomatdan o'tmagan.</p></div>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

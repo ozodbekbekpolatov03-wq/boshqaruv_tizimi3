@@ -1,0 +1,24 @@
+{% extends "davomat/base.html" %}
+{% load static %}
+{% block title %}Yuz bilan kirish{% endblock %}
+{% block public_content %}
+<div class="panel" style="max-width:520px;margin:28px auto;">
+  <h1 class="page-title">Ustoz yuz bilan kirishi</h1>
+  <p class="page-sub" style="margin-bottom:16px;">Kameraga qarang — tizim sizni avtomatik aniqlab profilga yo'naltiradi</p>
+  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+  <div class="video-stage">
+    <video id="video" class="cam-video" autoplay playsinline muted></video>
+    <div class="viewfinder" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
+  <p id="status" class="cam-status">Yuklanmoqda...</p>
+  <div class="row" style="justify-content:space-between;">
+    <a href="/login/" class="btn btn-sm">Login va parol bilan kirish</a>
+    <a href="/" class="btn btn-sm">← Kioskga qaytish</a>
+  </div>
+</div>
+<div id="cfg" hidden data-checkin-url="/checkin/"></div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js"></script>
+<script src="{% static 'js/face_login.js' %}?v=4"></script>
+{% endblock %}

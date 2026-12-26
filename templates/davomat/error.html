@@ -1,0 +1,18 @@
+{% extends "davomat/base.html" %}
+{% block title %}{{ status }} — Xatolik{% endblock %}
+{% block page_label %}{{ status }} — Xatolik{% endblock %}
+{% block content %}
+<div class="panel" style="max-width:520px;margin:48px auto;text-align:center;padding:40px 28px;">
+  <div class="mono" style="font-size:3rem;font-weight:700;color:var(--accent);line-height:1;">{{ status }}</div>
+  <h1 style="margin-top:12px;font-size:1.35rem;">{{ heading }}</h1>
+  <p class="muted" style="margin:8px 0 22px;">{{ message }}</p>
+  <div class="row" style="justify-content:center;">
+    {% if switch_url %}
+      <a href="{{ switch_url }}" class="btn btn-primary">{{ switch_label|default:"Chiqish va admin bilan kirish" }}</a>
+      <a href="{% if request.user.is_authenticated %}/board/{% else %}/{% endif %}" class="btn">Bosh sahifaga qaytish</a>
+    {% else %}
+      <a href="{% if request.user.is_authenticated %}/board/{% else %}/{% endif %}" class="btn btn-primary">Bosh sahifaga qaytish</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

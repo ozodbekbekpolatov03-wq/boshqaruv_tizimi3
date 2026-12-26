@@ -1,0 +1,82 @@
+{% extends "davomat/base.html" %}
+{% block title %}Profil va dars jadvali{% endblock %}
+{% block page_label %}Profil va jadval{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-title">{{ teacher.full_name }}</h1><p class="page-sub">Profil ma'lumotlari, yuz kiritish va haftalik dars jadvali</p></div>
+  <div class="row">
+    <a href="/enroll/teacher/{{ teacher.id }}/" class="btn btn-sm">{% if teacher.has_face %}Yuzni yangilash{% else %}Yuz kiritish{% endif %}</a>
+    <button type="button" class="btn btn-sm" data-modal-open="modal-password">Parolni o'zgartirish</button>
+  </div>
+</div>
+
+<section class="panel">
+  <h2 class="panel-title" style="margin-bottom:12px;">Profilni tahrirlash</h2>
+  <form method="post" enctype="multipart/form-data" class="form-grid-3">
+    {% csrf_token %}
+    <div class="field"><label for="p-name">F.I.SH.</label><input id="p-name" type="text" name="full_name" value="{{ teacher.full_name }}" required></div>
+    <div class="field"><label for="p-phone">Telefon</label><input id="p-phone" type="text" name="phone" value="{{ teacher.phone }}"></div>
+    <div class="field"><label for="p-photo">Rasm</label><input id="p-photo" type="file" name="photo" accept="image/*"></div>
+    <div><button type="submit" class="btn btn-primary">Saqlash</button></div>
+  </form>
+</section>
+
+<section class="panel">
+  <h2 class="panel-title" style="margin-bottom:12px;">Haftalik dars jadvali</h2>
+  {% include "davomat/_timetable.html" %}
+</section>
+
+<section class="panel">
+  <h2 class="panel-title" style="margin-bottom:12px;">Jadvalga dars qo'shish</h2>
+  <form method="post" action="/schedule/add/" class="form-grid-3">
+    {% csrf_token %}
+    <div class="field"><label>Guruh</label><select name="group" required>{% for g in groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Semestr</label><select name="semester" required>{% for s in semesters %}<option value="{{ s.id }}" {% if active_sem and s.id == active_sem.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Kun</label><select name="weekday">{% for wd, lbl in weekdays %}<option value="{{ wd }}">{{ lbl }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Boshlanish</label><input type="time" name="start_time" required></div>
+    <div class="field"><label>Tugash</label><input type="time" name="end_time" required></div>
+    <div class="field"><label>Turi</label><select name="tur">{% for k, lbl in turlar %}<option value="{{ k }}">{{ lbl }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Fan</label><input type="text" name="subject" placeholder="Masalan: Matematika"></div>
+    <div class="field"><label>Xona</label><input type="text" name="room" placeholder="204-xona"></div>
+    <div style="display:flex;align-items:flex-end;"><button type="submit" class="btn btn-primary">Qo'shish</button></div>
+  </form>
+</section>
+
+<section class="panel">
+  <h2 class="panel-title" style="margin-bottom:12px;">Darslar ro'yxati</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Kun</th><th>Vaqt</th><th>Guruh</th><th>Fan</th><th>Xona</th><th class="right">Amal</th></tr></thead>
+      <tbody>
+      {% for s in schedules %}
+        <tr>
+          <td>{{ s.get_weekday_display }}</td>
+          <td class="mono">{{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}</td>
+          <td>{{ s.group.name }}</td>
+          <td>{{ s.subject|default:"—" }}</td>
+          <td>{{ s.room|default:"—" }}</td>
+          <td class="right"><form method="post" action="/schedule/{{ s.id }}/delete/" data-confirm="Dars o'chirilsinmi?">{% csrf_token %}<button type="submit" class="btn btn-sm btn-danger">O'chirish</button></form></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">Jadval bo'sh.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="modal-backdrop" id="modal-password" hidden>
+  <div class="modal">
+    <div class="modal-head"><h3>Parolni o'zgartirish</h3><button type="button" class="modal-close" data-modal-close>×</button></div>
+    <form method="post" action="/profile/password/">
+      {% csrf_token %}
+      <div class="modal-body stack">
+        <div class="field"><label for="cp-old">Joriy parol</label><div class="pw-wrap"><input id="cp-old" type="password" name="current_password" required><button type="button" class="pw-toggle" data-pw-toggle="cp-old"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+        <div class="field"><label for="cp-new1">Yangi parol</label><div class="pw-wrap"><input id="cp-new1" type="password" name="new_password1" required minlength="8"><button type="button" class="pw-toggle" data-pw-toggle="cp-new1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+        <div class="field"><label for="cp-new2">Takrorlang</label><div class="pw-wrap"><input id="cp-new2" type="password" name="new_password2" required minlength="8"><button type="button" class="pw-toggle" data-pw-toggle="cp-new2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      </div>
+      <div class="modal-foot"><button type="button" class="btn" data-modal-close>Bekor</button><button type="submit" class="btn btn-primary">Yangilash</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}
